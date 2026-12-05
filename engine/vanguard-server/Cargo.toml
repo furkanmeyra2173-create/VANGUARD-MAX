@@ -5,6 +5,9 @@ license = "MIT"
 edition = "2024"
 publish = false
 
+[lints]
+workspace = true
+
 [lib]
 name = "vanguard"
 crate-type = ["cdylib"]
@@ -13,4 +16,4 @@ crate-type = ["cdylib"]
 log = "0.4"
 libc = "0.2"
 xash3d-allocator = { path = "../../../crates/allocator" }
-xash3d-server = { path = "../../../engine/server" }
+xash3d-server = { path = "../../../engine/server", features = ["libm"] }
