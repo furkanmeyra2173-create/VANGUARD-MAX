@@ -113,7 +113,18 @@ def validate_map(failures):
         face_lines = [line for line in source.splitlines() if line.lstrip().startswith("( ")]
         if len(face_lines) < 36:
             failures.append(f"vanguard_test.map: expected at least 36 brush faces, found {len(face_lines)}")
-        print(f"OK map source: {len(face_lines)} brush faces; BSP compilation still required")
+        world_start = source.find('"classname" "worldspawn"')
+        player_start = source.find('"classname" "info_player_start"')
+        if world_start < 0 or player_start < 0 or player_start <= world_start:
+            failures.append("vanguard_test.map: cannot isolate worldspawn brush section")
+        else:
+            world_section = source[world_start:player_start]
+            world_brushes = world_section.count("\\n{\\n(")
+            if world_brushes != 6:
+                failures.append(
+                    f"vanguard_test.map: expected 6 brushes nested in worldspawn, found {world_brushes}"
+                )
+        print(f"OK map source: {len(face_lines)} brush faces; worldspawn brush nesting checked")
     except OSError as exc:
         failures.append(f"cannot read map source: {exc}")
 
