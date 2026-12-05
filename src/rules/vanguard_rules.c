@@ -173,7 +173,8 @@ vg_team_t vg_game_finish_round(vg_game_t *game, vg_team_t winner)
 int vg_player_apply_damage(vg_game_t *game, int victim_slot, int damage)
 {
     vg_player_t *victim;
-    int applied;
+    int armor_absorbed;
+    int health_damage;
 
     if (game == NULL || !valid_slot(victim_slot) || damage <= 0 ||
         game->phase != VG_PHASE_LIVE) {
@@ -185,17 +186,27 @@ int vg_player_apply_damage(vg_game_t *game, int victim_slot, int damage)
         return 0;
     }
 
-    applied = damage;
-    if (applied > victim->health) {
-        applied = victim->health;
+    /*
+     * VANGUARD armor rule: armor absorbs up to half of incoming damage.
+     * Each absorbed damage point consumes one armor point.
+     */
+    armor_absorbed = damage / 2;
+    if (armor_absorbed > victim->armor) {
+        armor_absorbed = victim->armor;
     }
-    victim->health -= applied;
+    victim->armor -= armor_absorbed;
+
+    health_damage = damage - armor_absorbed;
+    if (health_damage > victim->health) {
+        health_damage = victim->health;
+    }
+    victim->health -= health_damage;
 
     if (victim->health == 0) {
         victim->alive = false;
         ++victim->deaths;
     }
-    return applied;
+    return health_damage;
 }
 
 bool vg_player_respawn(vg_game_t *game, int slot)
