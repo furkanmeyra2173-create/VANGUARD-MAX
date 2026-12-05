@@ -1,0 +1,78 @@
+name: Build VANGUARD GoldSrc map
+
+on:
+  push:
+    paths:
+      - "game/vanguard/maps/**"
+      - "scripts/build_vanguard_map.py"
+      - ".github/workflows/build-vanguard-map.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile-map:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout VANGUARD
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ git python3-pip python3-venv
+
+      - name: Build GoldSrc map compiler
+        run: |
+          git clone --depth 1 https://github.com/speedrun-16/hltools.git /tmp/hltools
+          cmake -S /tmp/hltools -B /tmp/hltools/build -DCMAKE_BUILD_TYPE=Release -DHLTOOLS_GPU=OFF
+          cmake --build /tmp/hltools/build --parallel 2 --target hltools
+          test -x /tmp/hltools/bin/hltools
+          /tmp/hltools/bin/hltools --help
+
+      - name: Create indexed VANGUARD textures and WAD3
+        run: |
+          python3 -m venv /tmp/texture-venv
+          /tmp/texture-venv/bin/pip install --disable-pip-version-check Pillow
+          /tmp/texture-venv/bin/python scripts/build_vanguard_map.py
+          /tmp/hltools/bin/hltools wad build game/vanguard/textures vanguard.wad
+          test -s vanguard.wad
+          mv vanguard.wad game/vanguard/maps/vanguard.wad
+
+      - name: Compile BSP30 map
+        run: |
+          cd game/vanguard/maps
+          /tmp/hltools/bin/hltools compile -fast vanguard_test.map
+          test -s vanguard_test.bsp
+          /tmp/hltools/bin/hltools bsp info vanguard_test.bsp
+
+      - name: Package compiled map
+        run: |
+          mkdir -p dist/vanguard/maps
+          cp game/vanguard/maps/vanguard_test.bsp dist/vanguard/maps/
+          cp game/vanguard/maps/vanguard.wad dist/vanguard/maps/
+          cp game/vanguard/maps/vanguard_test.map dist/vanguard/maps/
+          cat > dist/vanguard/maps/vanguard_test.res <<'EOF'
+          maps/vanguard_test.bsp
+          maps/vanguard.wad
+          EOF
+          file dist/vanguard/maps/vanguard_test.bsp
+          python3 - <<'PY'
+          import struct
+          p = "dist/vanguard/maps/vanguard_test.bsp"
+          with open(p, "rb") as f:
+              header = f.read(4)
+          version = struct.unpack("<i", header)[0]
+          if version != 30:
+              raise SystemExit(f"Expected GoldSrc BSP30 (version 30), got {version}")
+          print(f"Verified GoldSrc BSP30: {p}")
+          PY
+
+      - name: Upload VANGUARD training map
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanguard-training-map-bsp30
+          path: dist/vanguard/
+          if-no-files-found: error
+          retention-days: 14
