@@ -1,27 +1,28 @@
 # VANGUARD
 
-VANGUARD is an original Android-first tactical FPS project targeting the Xash3D FWGS engine.
+VANGUARD is an original tactical FPS project targeting the Xash3D FWGS engine.
 
 ## Project rules
 - Standalone VANGUARD identity and game content.
 - Xash3D FWGS is the engine target; no Godot dependency.
 - No Half-Life/Valve game assets or runtime content are included.
 - The five supplied GoldSrc player models are retained under `assets/models/player/`.
-- Android target: ARM64 first.
+- Android ARM64 is the first runtime target; APK packaging is not part of the current development milestone.
 
 ## Current repository contents
-- `game/vanguard/`: initial game configuration.
+- `game/vanguard/`: initial Xash3D game definition and configuration.
 - `assets/models/player/`: five supplied MDL player models.
-- `scripts/validate_assets.py`: checks GoldSrc MDL headers and file integrity.
-- `src/rules/`: original C11 gameplay rules core for teams, rounds, health, respawn, and movement.
-- `.github/workflows/validate-assets.yml`: validates assets and creates a downloadable game-content artifact.
+- `scripts/validate_assets.py`: checks GoldSrc MDL headers, game configuration, and training map source.
+- `src/rules/`: original C11 gameplay rules core for teams, rounds, armor, health, elimination, respawn, and movement.
+- `.github/workflows/`: asset validation and native rules-core CI.
 
 ## Current build status
-The asset CI workflow packages the game-content folder. A separate CI workflow compiles and tests the original C11 rules core and uploads a Linux static-library artifact. These are development components, **not yet a playable game or APK**. An engine-compatible adapter/server module, client-side game module, compiled BSP test map, and Android packaging integration are still required. The model validator checks the MDL header and declared file length; it does not prove that all model textures or animations are visually correct in-engine.
+The asset CI workflow validates and packages game content. A separate CI workflow compiles and tests the original C11 rules core and uploads a Linux static-library artifact. These are development components, **not yet a playable game or Xash3D DLL**. An engine-compatible server module, client/menu integration, compiled BSP test map, and original textures are still required. The model validator checks the MDL header and declared file length; it does not prove that all model textures or animations are visually correct in-engine.
 
-## Engine reference
-VANGUARD targets Xash3D FWGS. See the upstream engine documentation for Android build requirements:
-https://github.com/FWGS/xash3d-fwgs
+## Engine integration
+See [docs/XASH3D_INTEGRATION.md](docs/XASH3D_INTEGRATION.md) for the ARM64 module naming target and SDK/license review. The engine's `gameinfo.txt` format and library naming are documented by the upstream project:
+- https://github.com/FWGS/xash3d-fwgs/blob/master/Documentation/gameinfo.md
+- https://github.com/FWGS/xash3d-fwgs/blob/master/Documentation/extensions/library-naming.md
 
 ## License and asset provenance
 Before public distribution, confirm redistribution rights for each supplied model and its companion assets. The project does not claim ownership of third-party models.
