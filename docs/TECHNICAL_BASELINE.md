@@ -1,25 +1,22 @@
-# VANGUARD technical baseline
+# VANGUARD development baseline
 
-## Engine
-Xash3D FWGS, Android ARM64 target. Godot is not part of this project.
+## Engine and platform
+- Engine: Xash3D FWGS
+- First target: Android ARM64
+- Game directory: `vanguard`
+- No Half-Life/Valve content is bundled or required by this repository.
 
-## Independence
-VANGUARD must ship its own game data. Do not copy Half-Life/Valve maps, WADs, sounds, sprites, menus, or game DLLs. The engine runtime may be Xash3D, but the game content and game code must be VANGUARD-owned or properly licensed.
+## Current milestone: asset pipeline
+1. Keep the five supplied player MDLs in the repository.
+2. Validate GoldSrc MDL magic (`IDST`), supported version, and declared length in CI.
+3. Package the validated content folder as a GitHub Actions artifact.
 
-## Model handling
-The player MDL files under assets/models/player are retained as the user-requested assets. Before using them in a map or lobby, verify:
-- MDL version and compatibility with the selected Xash3D build.
-- Required companion textures, sequences, and attachments.
-- Correct model scale/orientation and animation availability.
-- Redistribution and commercial-use license.
+## Required next milestones
+1. Inspect model companion textures, bodygroups, sequences, and animation behavior in Xash3D.
+2. Implement original VANGUARD server and client game modules against the Xash3D/GoldSrc game API. Do not ship stock Half-Life gameplay code.
+3. Create an original BSP test map and required WAD/material assets.
+4. Integrate the game modules and content into an Android ARM64 build.
+5. Test on-device before calling the result playable.
 
-## Implementation order
-1. Establish an Android Xash3D build that launches the VANGUARD game directory.
-2. Add a VANGUARD-owned server/client game module; do not assume the engine's default menu is the game.
-3. Create and test an original minimal map and player spawn.
-4. Verify the supplied MDL models in-game.
-5. Implement the 3D lobby, HUD, controls, weapons, bots, and modes.
-6. Add online multiplayer only after offline gameplay works.
-
-## Current limitations
-This repository currently contains configuration scaffolding and model assets only. It does not yet contain a compiled game DLL, BSP map, Android APK, login system, or playable lobby.
+## Important limitations
+The current repository is a content/configuration foundation, not a playable game. `gameinfo.txt` references `vanguard_test`, but that BSP map does not exist yet. The CI package is not an APK.
