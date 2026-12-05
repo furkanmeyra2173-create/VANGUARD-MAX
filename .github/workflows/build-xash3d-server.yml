@@ -49,10 +49,13 @@ jobs:
       - name: Compile VANGUARD Xash3D server module
         run: cargo build --release --manifest-path vendor/xash3d-sdk/Cargo.toml -p vanguard-server
 
+      - name: Set Xash3D module filename
+        run: cp vendor/xash3d-sdk/target/release/libvanguard.so vendor/xash3d-sdk/target/release/vanguard.so
+
       - name: Upload Linux server module
         uses: actions/upload-artifact@v4
         with:
           name: vanguard-xash3d-server-linux
-          path: vendor/xash3d-sdk/target/release/libvanguard.so
+          path: vendor/xash3d-sdk/target/release/vanguard.so
           if-no-files-found: error
           retention-days: 14
