@@ -10,10 +10,10 @@ VANGUARD is an original tactical FPS project targeting the Xash3D FWGS engine.
 - Android ARM64 is the first runtime target; APK packaging is not part of the current development milestone.
 
 ## Current repository contents
-- `game/vanguard/`: initial Xash3D game definition and configuration.
+- `game/vanguard/`: initial Xash3D game definition and configuration, including the weapon catalog.
 - `assets/models/player/`: five supplied MDL player models.
-- `scripts/validate_assets.py`: checks GoldSrc MDL headers, gameplay configuration, Xash3D gameinfo target, and training map source.
-- `src/rules/`: original C11 gameplay rules core for teams, rounds, armor, health, elimination, respawn, and movement.
+- `scripts/validate_assets.py`: checks GoldSrc MDL headers, weapon/economy configuration, Xash3D gameinfo target, and training map source.
+- `src/rules/`: original C11 gameplay rules core for teams, rounds, armor, health, elimination, economy, weapon purchase, firing, reload, and movement.
 - `.github/workflows/`: asset validation and native rules-core CI.
 
 ## Current build status
