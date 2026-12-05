@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "game": "VANGUARD",
+  "mode": "training",
+  "team_size": 5,
+  "round": {
+    "round_time_seconds": 120,
+    "freeze_time_seconds": 5,
+    "starting_money": 800,
+    "max_rounds": 13
+  },
+  "player": {
+    "max_health": 100,
+    "max_armor": 100,
+    "walk_speed": 250,
+    "sprint_speed": 320
+  },
+  "weapons": {
+    "primary_slot": 1,
+    "secondary_slot": 2,
+    "melee_slot": 3,
+    "grenade_slot": 4
+  },
+  "teams": [
+    {"id": "vanguard", "display_name": "VANGUARD", "model": "models/player/gign/gign.mdl"},
+    {"id": "hostile", "display_name": "HOSTILE", "model": "models/player/terror/terror.mdl"}
+  ],
+  "notes": [
+    "Configuration baseline only; values are not active until implemented in the game DLL.",
+    "All gameplay assets and code must be original or appropriately licensed."
+  ]
+}
