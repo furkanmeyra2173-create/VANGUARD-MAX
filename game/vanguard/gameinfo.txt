@@ -1,9 +1,11 @@
 title "VANGUARD"
-type "Singleplayer"
+type "Tactical FPS"
 version "1.0"
 startmap "vanguard_test"
 mp_entity "info_player_deathmatch"
 sp_entity "info_player_start"
+gamedll_linux "dlls/vanguard.so"
+gamemode "vanguard"
 nomodels 0
 noskills 1
 max_edicts 2048
