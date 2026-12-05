@@ -1,33 +1,29 @@
 # VANGUARD
 
-Independent Android tactical FPS built on **Xash3D FWGS**.
+VANGUARD is a new, independent Android tactical FPS project built on **Xash3D FWGS**.
 
-## Project rules
-- Engine: Xash3D FWGS (GoldSrc-compatible).
-- Target: Android ARM64 first.
-- No Godot.
-- No Half-Life/Valve game content or runtime dependency.
-- Reuse the previously supplied GoldSrc `.mdl` assets where their licenses permit.
-- Keep source asset attribution and license records alongside imported assets.
+## Non-negotiable project rules
+- Xash3D FWGS only; no Godot.
+- Android ARM64 is the first target.
+- This repository is the sole project source. No code or project structure is carried over from any earlier game project.
+- No Half-Life or other Valve game files, maps, textures, sounds, menus, or runtime dependency.
+- Use only assets supplied for VANGUARD or assets whose licenses permit the intended use.
+- The five GoldSrc player `.mdl` files currently in `assets/models/player/` are retained as requested model assets. They have not yet been validated in-game.
 
-## Legacy assets to import
-The previous ANON-STRIKE repository contains these player models:
-- `terror/terror.mdl`
-- `gign/gign.mdl`
-- `gsg9/gsg9.mdl`
-- `sas/sas.mdl`
-- `urban/urban.mdl`
+## Current structure
+- `assets/models/player/`: supplied player models (GIGN, GSG-9, SAS, Terrorist, Urban).
+- `game/vanguard/`: VANGUARD game data and configuration.
+- `docs/`: technical decisions and build notes.
 
-The previous repository also contains `ak-47-dark-lord.zip`, which will be preserved as a source archive and inspected before its contents are integrated.
-
-## Roadmap
-1. Import and inventory the legacy MDL assets; record formats, dependencies, and licenses.
-2. Establish an independent VANGUARD game directory and minimal Xash3D launch configuration.
-3. Build a small test map and verify model rendering/animations on Android.
-4. Implement the 3D hangar lobby and operator presentation.
-5. Add first-person movement, weapon viewmodels, firing, reload, and bots.
-6. Add modes/maps, then online multiplayer.
-7. Integrate the branded Android shell and produce a tested APK.
+## Development roadmap
+1. Establish the standalone Xash3D Android build and VANGUARD game directory.
+2. Verify each supplied player model and its animation/texture dependencies.
+3. Create a minimal original test map and spawn system.
+4. Build the original VANGUARD interface and 3D hangar lobby.
+5. Implement first-person controls, weapons, animations, bots, and combat.
+6. Add maps and game modes.
+7. Add online 5v5 infrastructure after offline gameplay is stable.
+8. Brand, optimize, test, and package the Android APK.
 
 ## Current status
-The repository is being initialized. Imported models are not considered verified in-game until tested on the target Android device.
+The repository is a clean VANGUARD project foundation. The included models are present as assets, but no playable build or finished lobby exists yet.
