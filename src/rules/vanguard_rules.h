@@ -12,6 +12,8 @@ extern "C" {
 #define VG_TEAM_SIZE 5
 #define VG_DEFAULT_HEALTH 100
 #define VG_DEFAULT_ARMOR 100
+#define VG_DEFAULT_MONEY 800
+#define VG_MAX_MONEY 16000
 #define VG_WALK_SPEED 250.0f
 #define VG_SPRINT_SPEED 320.0f
 
@@ -28,15 +30,30 @@ typedef enum {
     VG_PHASE_ENDED = 3
 } vg_phase_t;
 
+typedef enum {
+    VG_WEAPON_NONE = 0,
+    VG_WEAPON_SIDEARM = 1,
+    VG_WEAPON_RIFLE = 2,
+    VG_WEAPON_SMG = 3,
+    VG_WEAPON_SHOTGUN = 4
+} vg_weapon_id_t;
+
 typedef struct {
     bool connected;
     bool alive;
+    bool reloading;
     uint8_t slot;
     vg_team_t team;
+    vg_weapon_id_t weapon;
     int health;
     int armor;
+    int money;
+    int magazine;
+    int reserve_ammo;
     int frags;
     int deaths;
+    uint32_t next_fire_ms;
+    uint32_t reload_finish_ms;
 } vg_player_t;
 
 typedef struct {
@@ -58,6 +75,10 @@ bool vg_game_start_round(vg_game_t *game);
 bool vg_game_begin_live(vg_game_t *game);
 vg_team_t vg_game_finish_round(vg_game_t *game, vg_team_t winner);
 vg_team_t vg_game_check_elimination(vg_game_t *game);
+bool vg_player_buy_weapon(vg_game_t *game, int slot, vg_weapon_id_t weapon);
+int vg_player_fire(vg_game_t *game, int slot, uint32_t now_ms);
+bool vg_player_start_reload(vg_game_t *game, int slot, uint32_t now_ms);
+void vg_player_update(vg_game_t *game, int slot, uint32_t now_ms);
 int vg_player_apply_damage(vg_game_t *game, int victim_slot, int damage);
 bool vg_player_respawn(vg_game_t *game, int slot);
 float vg_player_move_speed(const vg_player_t *player, bool sprinting);
