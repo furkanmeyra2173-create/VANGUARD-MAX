@@ -1,0 +1,42 @@
+name: VANGUARD asset validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout VANGUARD
+        uses: actions/checkout@v4
+
+      - name: Validate GoldSrc model files
+        run: python3 scripts/validate_assets.py
+
+      - name: Assemble standalone game-content folder
+        run: |
+          mkdir -p dist/vanguard/models/player
+          mkdir -p dist/vanguard/cfg
+          cp game/vanguard/gameinfo.txt dist/vanguard/gameinfo.txt
+          cp game/vanguard/cfg/autoexec.cfg dist/vanguard/cfg/autoexec.cfg
+          cp -R assets/models/player/. dist/vanguard/models/player/
+          cat > dist/vanguard/BUILD_STATUS.txt <<'EOF'
+          VANGUARD game content package
+          This package contains VANGUARD configuration and validated model assets.
+          It is not an APK and does not yet contain a compiled game DLL or BSP map.
+          EOF
+
+      - name: Upload game-content package
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanguard-game-content
+          path: dist/vanguard/
+          if-no-files-found: error
+          retention-days: 14
