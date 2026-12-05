@@ -82,10 +82,12 @@ jobs:
           EOF
 
       - name: Compile Android ARM64 server module
-        run: cargo build --release --target aarch64-linux-android --manifest-path vendor/xash3d-sdk/Cargo.toml -p vanguard-server
+        working-directory: vendor/xash3d-sdk
+        run: cargo build --release --target aarch64-linux-android -p vanguard-server
 
       - name: Set Android Xash3D module filename
-        run: cp vendor/xash3d-sdk/target/aarch64-linux-android/release/libvanguard.so vendor/xash3d-sdk/target/aarch64-linux-android/release/vanguard_android_arm64.so
+        working-directory: vendor/xash3d-sdk
+        run: cp target/aarch64-linux-android/release/libvanguard.so target/aarch64-linux-android/release/vanguard_android_arm64.so
 
       - name: Upload Android ARM64 server module
         uses: actions/upload-artifact@v4
