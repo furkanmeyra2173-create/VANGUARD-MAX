@@ -7,7 +7,10 @@
     "round_time_seconds": 120,
     "freeze_time_seconds": 5,
     "starting_money": 800,
-    "max_rounds": 13
+    "max_rounds": 13,
+    "win_reward": 3000,
+    "loss_reward": 1900,
+    "max_money": 16000
   },
   "player": {
     "max_health": 100,
@@ -19,14 +22,22 @@
     "primary_slot": 1,
     "secondary_slot": 2,
     "melee_slot": 3,
-    "grenade_slot": 4
+    "grenade_slot": 4,
+    "starting_weapon": "sidearm",
+    "catalog": [
+      {"id": "sidearm", "price": 0, "damage": 24, "magazine": 12, "reserve_ammo": 48, "fire_interval_ms": 350, "reload_time_ms": 1500},
+      {"id": "rifle", "price": 2700, "damage": 34, "magazine": 30, "reserve_ammo": 90, "fire_interval_ms": 95, "reload_time_ms": 2300},
+      {"id": "smg", "price": 1700, "damage": 24, "magazine": 30, "reserve_ammo": 120, "fire_interval_ms": 75, "reload_time_ms": 2100},
+      {"id": "shotgun", "price": 2000, "damage": 64, "magazine": 8, "reserve_ammo": 32, "fire_interval_ms": 800, "reload_time_ms": 2500}
+    ]
   },
   "teams": [
     {"id": "vanguard", "display_name": "VANGUARD", "model": "models/player/gign/gign.mdl"},
     {"id": "hostile", "display_name": "HOSTILE", "model": "models/player/terror/terror.mdl"}
   ],
   "notes": [
-    "Configuration baseline only; values are not active until implemented in the game DLL.",
+    "Configuration baseline; implemented round, economy, weapon purchase, firing, and reload values are mirrored in the C rules core.",
+    "Weapon hits still need to be connected to Xash3D traces and entity damage in the engine adapter.",
     "All gameplay assets and code must be original or appropriately licensed."
   ]
 }
