@@ -22,12 +22,45 @@ int main(void)
     assert(game.round_time_seconds == 120);
 
     connect_two_teams(&game);
+    assert(game.players[0].money == VG_DEFAULT_MONEY);
+    assert(game.players[0].weapon == VG_WEAPON_SIDEARM);
+    assert(game.players[0].magazine == 12);
     assert(vg_game_team_count(&game, VG_TEAM_VANGUARD) == 1);
     assert(vg_game_team_count(&game, VG_TEAM_HOSTILE) == 1);
     assert(vg_game_start_round(&game));
     assert(game.phase == VG_PHASE_FREEZE);
+
+    /* Weapon purchases are only allowed during freeze time. */
+    assert(!vg_player_buy_weapon(&game, 0, VG_WEAPON_RIFLE));
+    game.players[0].money = 3000;
+    assert(vg_player_buy_weapon(&game, 0, VG_WEAPON_RIFLE));
+    assert(game.players[0].money == 300);
+    assert(game.players[0].weapon == VG_WEAPON_RIFLE);
+    assert(game.players[0].magazine == 30);
+    assert(game.players[0].reserve_ammo == 90);
+    assert(!vg_player_buy_weapon(&game, 0, VG_WEAPON_RIFLE));
+
     assert(vg_game_begin_live(&game));
     assert(game.phase == VG_PHASE_LIVE);
+
+    /* Rifle fire rate and ammunition. */
+    assert(vg_player_fire(&game, 0, 1000) == 34);
+    assert(game.players[0].magazine == 29);
+    assert(vg_player_fire(&game, 0, 1050) == 0);
+    assert(vg_player_fire(&game, 0, 1100) == 34);
+    assert(game.players[0].magazine == 28);
+
+    /* Reload takes 2300 ms and moves only the missing rounds from reserve. */
+    assert(vg_player_start_reload(&game, 0, 1200));
+    assert(!vg_player_start_reload(&game, 0, 1201));
+    assert(vg_player_fire(&game, 0, 1201) == 0);
+    vg_player_update(&game, 0, 3499);
+    assert(game.players[0].magazine == 28);
+    assert(game.players[0].reloading);
+    vg_player_update(&game, 0, 3500);
+    assert(game.players[0].magazine == 30);
+    assert(game.players[0].reserve_ammo == 88);
+    assert(!game.players[0].reloading);
 
     /* 35 incoming damage: 17 absorbed by armor, 18 reaches health. */
     applied = vg_player_apply_damage(&game, 1, 35);
@@ -48,12 +81,14 @@ int main(void)
     assert(vg_game_check_elimination(&game) == VG_TEAM_VANGUARD);
     assert(game.score_vanguard == 1);
     assert(game.phase == VG_PHASE_ENDED);
+    assert(game.players[0].money == 3300);
+    assert(game.players[1].money == 2700);
     assert(vg_player_respawn(&game, 1));
     assert(game.players[1].health == VG_DEFAULT_HEALTH);
     assert(game.players[1].armor == VG_DEFAULT_ARMOR);
     assert(game.players[1].alive);
 
-    /* Starting the next round restores every connected team member. */
+    /* Starting the next round restores health and armor. */
     game.players[0].health = 25;
     game.players[0].armor = 10;
     assert(vg_game_start_round(&game));
