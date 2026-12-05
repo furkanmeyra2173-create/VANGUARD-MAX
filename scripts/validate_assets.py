@@ -119,7 +119,7 @@ def validate_map(failures):
             failures.append("vanguard_test.map: cannot isolate worldspawn brush section")
         else:
             world_section = source[world_start:player_start]
-            world_brushes = world_section.count("\\n{\\n(")
+            world_brushes = world_section.count("\n{\n(")
             if world_brushes != 6:
                 failures.append(
                     f"vanguard_test.map: expected 6 brushes nested in worldspawn, found {world_brushes}"
