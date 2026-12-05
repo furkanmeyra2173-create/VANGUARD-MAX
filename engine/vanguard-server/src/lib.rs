@@ -3,12 +3,11 @@
 extern crate alloc;
 extern crate log;
 
-use core::ffi::CStr;
+use core::ffi::{CStr, c_int};
 
 use xash3d_server::{
     entity::{
-        delegate_entity, BaseEntity, Entity, EntityHandle, EntityPlayer, KeyValue, LastSound,
-        UseType,
+        delegate_entity, BaseEntity, Entity, EntityHandle, EntityPlayer, LastSound,
     },
     export::{ServerDll, export_dll, export_entity, impl_unsync_global},
     game_rules::GameRules,
