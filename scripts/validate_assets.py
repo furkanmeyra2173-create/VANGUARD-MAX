@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Validate GoldSrc studio model headers used by VANGUARD."""
+"""Validate VANGUARD GoldSrc MDL assets and original game configuration."""
 from pathlib import Path
+import json
 import struct
 import sys
 
@@ -16,8 +17,7 @@ EXPECTED = {
 MAGIC = b"IDST"
 SUPPORTED_VERSIONS = {10}
 
-def main() -> int:
-    failures = []
+def validate_models(failures):
     found = set()
     for path in sorted(MODEL_ROOT.rglob("*.mdl")):
         rel = path.relative_to(MODEL_ROOT).as_posix()
@@ -31,21 +31,57 @@ def main() -> int:
             continue
         version = struct.unpack_from("<i", data, 4)[0]
         if version not in SUPPORTED_VERSIONS:
-            failures.append(f"{rel}: unsupported MDL version {version}; expected one of {sorted(SUPPORTED_VERSIONS)}")
+            failures.append(f"{rel}: unsupported MDL version {version}")
             continue
         declared_name = data[8:72].split(b"\0", 1)[0].decode("ascii", "replace")
         declared_length = struct.unpack_from("<i", data, 72)[0]
         if declared_length <= 0 or declared_length > len(data):
             failures.append(f"{rel}: invalid declared model length {declared_length} (actual {len(data)})")
             continue
-        print(f"OK {rel}: v{version}, {len(data)} bytes, model='{declared_name}'")
-    missing = EXPECTED - found
-    for rel in sorted(missing):
+        print(f"OK model {rel}: v{version}, {len(data)} bytes, name='{declared_name}'")
+    for rel in sorted(EXPECTED - found):
         failures.append(f"missing required model: {rel}")
+    return found
+
+def validate_gameplay(failures, models):
+    path = ROOT / "game/vanguard/config/gameplay.json"
+    try:
+        config = json.loads(path.read_text(encoding="utf-8"))
+        assert config["game"] == "VANGUARD"
+        assert config["team_size"] == 5
+        assert config["round"]["round_time_seconds"] > 0
+        for team in config["teams"]:
+            if team["model"].removeprefix("models/player/") not in models:
+                failures.append(f"team {team['id']} references missing model {team['model']}")
+        print("OK gameplay config: JSON and core values valid")
+    except (OSError, ValueError, KeyError, TypeError, AssertionError) as exc:
+        failures.append(f"invalid gameplay config: {exc}")
+
+def validate_map(failures):
+    path = ROOT / "game/vanguard/maps/vanguard_test.map"
+    try:
+        source = path.read_text(encoding="utf-8")
+        if source.count("{") != source.count("}"):
+            failures.append("vanguard_test.map: unbalanced entity/brush braces")
+        for classname in ("worldspawn", "info_player_start", "light"):
+            if f'"classname" "{classname}"' not in source:
+                failures.append(f"vanguard_test.map: missing {classname}")
+        face_lines = [line for line in source.splitlines() if line.lstrip().startswith("( ")]
+        if len(face_lines) < 36:
+            failures.append(f"vanguard_test.map: expected at least 36 brush faces, found {len(face_lines)}")
+        print(f"OK map source: {len(face_lines)} brush faces; BSP compilation still required")
+    except OSError as exc:
+        failures.append(f"cannot read map source: {exc}")
+
+def main() -> int:
+    failures = []
+    models = validate_models(failures)
+    validate_gameplay(failures, models)
+    validate_map(failures)
     if failures:
         print("\n".join(f"ERROR: {item}" for item in failures), file=sys.stderr)
         return 1
-    print(f"Validated {len(found)} GoldSrc MDL file(s).")
+    print(f"Validated {len(models)} MDL model(s), gameplay config, and map source.")
     return 0
 
 if __name__ == "__main__":
