@@ -26,6 +26,8 @@ jobs:
       - name: Build GoldSrc map compiler
         run: |
           git clone --depth 1 https://github.com/speedrun-16/hltools.git /tmp/hltools
+          # Upstream currently misses the standard algorithm header used by std::find.
+          sed -i '1i#include <algorithm>' /tmp/hltools/src/rad/lightmap.cpp
           cmake -S /tmp/hltools -B /tmp/hltools/build -DCMAKE_BUILD_TYPE=Release -DHLTOOLS_GPU=OFF
           cmake --build /tmp/hltools/build --parallel 2 --target hltools
           test -x /tmp/hltools/bin/hltools
