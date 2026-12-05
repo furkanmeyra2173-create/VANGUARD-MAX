@@ -57,6 +57,7 @@ bool vg_player_join_team(vg_game_t *game, int slot, vg_team_t team);
 bool vg_game_start_round(vg_game_t *game);
 bool vg_game_begin_live(vg_game_t *game);
 vg_team_t vg_game_finish_round(vg_game_t *game, vg_team_t winner);
+vg_team_t vg_game_check_elimination(vg_game_t *game);
 int vg_player_apply_damage(vg_game_t *game, int victim_slot, int damage);
 bool vg_player_respawn(vg_game_t *game, int slot);
 float vg_player_move_speed(const vg_player_t *player, bool sprinting);
