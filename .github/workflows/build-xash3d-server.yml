@@ -1,0 +1,58 @@
+name: VANGUARD Xash3D server module
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "engine/vanguard-server/**"
+      - ".github/workflows/build-xash3d-server.yml"
+  pull_request:
+    paths:
+      - "engine/vanguard-server/**"
+      - ".github/workflows/build-xash3d-server.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-server-module:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout VANGUARD
+        uses: actions/checkout@v4
+
+      - name: Checkout Xash3D Rust SDK
+        uses: actions/checkout@v4
+        with:
+          repository: numas13/xash3d-sdk
+          ref: master
+          path: vendor/xash3d-sdk
+
+      - name: Add VANGUARD package to SDK workspace
+        run: |
+          mkdir -p vendor/xash3d-sdk/games/vanguard
+          cp -R engine/vanguard-server vendor/xash3d-sdk/games/vanguard/server
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("vendor/xash3d-sdk/Cargo.toml")
+          text = path.read_text()
+          marker = '    "games/half-life/*",'
+          if '"games/vanguard/*"' not in text:
+              text = text.replace(marker, marker + '\n    "games/vanguard/*",')
+          path.write_text(text)
+          PY
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Compile VANGUARD Xash3D server module
+        run: cargo build --release --manifest-path vendor/xash3d-sdk/Cargo.toml -p vanguard-server
+
+      - name: Upload Linux server module
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanguard-xash3d-server-linux
+          path: vendor/xash3d-sdk/target/release/libvanguard.so
+          if-no-files-found: error
+          retention-days: 14
