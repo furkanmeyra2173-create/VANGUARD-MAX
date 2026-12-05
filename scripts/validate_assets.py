@@ -33,7 +33,7 @@ def main() -> int:
         if version not in SUPPORTED_VERSIONS:
             failures.append(f"{rel}: unsupported MDL version {version}; expected one of {sorted(SUPPORTED_VERSIONS)}")
             continue
-        declared_name = data[8:72].split(b"\\0", 1)[0].decode("ascii", "replace")
+        declared_name = data[8:72].split(b"\0", 1)[0].decode("ascii", "replace")
         declared_length = struct.unpack_from("<i", data, 72)[0]
         if declared_length <= 0 or declared_length > len(data):
             failures.append(f"{rel}: invalid declared model length {declared_length} (actual {len(data)})")
@@ -43,7 +43,7 @@ def main() -> int:
     for rel in sorted(missing):
         failures.append(f"missing required model: {rel}")
     if failures:
-        print("\\n".join(f"ERROR: {item}" for item in failures), file=sys.stderr)
+        print("\n".join(f"ERROR: {item}" for item in failures), file=sys.stderr)
         return 1
     print(f"Validated {len(found)} GoldSrc MDL file(s).")
     return 0
