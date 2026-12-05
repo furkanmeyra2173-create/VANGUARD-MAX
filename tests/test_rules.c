@@ -44,13 +44,25 @@ int main(void)
     assert(game.players[1].deaths == 1);
     assert(vg_player_apply_damage(&game, 1, 10) == 0);
 
-    assert(vg_game_finish_round(&game, VG_TEAM_VANGUARD) == VG_TEAM_VANGUARD);
+    /* Last player on Hostile is down: the round ends automatically. */
+    assert(vg_game_check_elimination(&game) == VG_TEAM_VANGUARD);
     assert(game.score_vanguard == 1);
     assert(game.phase == VG_PHASE_ENDED);
     assert(vg_player_respawn(&game, 1));
     assert(game.players[1].health == VG_DEFAULT_HEALTH);
     assert(game.players[1].armor == VG_DEFAULT_ARMOR);
     assert(game.players[1].alive);
+
+    /* Starting the next round restores every connected team member. */
+    game.players[0].health = 25;
+    game.players[0].armor = 10;
+    assert(vg_game_start_round(&game));
+    assert(game.round_number == 2);
+    assert(game.players[0].health == VG_DEFAULT_HEALTH);
+    assert(game.players[0].armor == VG_DEFAULT_ARMOR);
+    assert(game.players[0].alive);
+    assert(vg_game_begin_live(&game));
+    assert(vg_game_check_elimination(&game) == VG_TEAM_NONE);
 
     assert(vg_player_move_speed(&game.players[0], false) == VG_WALK_SPEED);
     assert(vg_player_move_speed(&game.players[0], true) == VG_SPRINT_SPEED);
