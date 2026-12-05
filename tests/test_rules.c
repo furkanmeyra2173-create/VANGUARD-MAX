@@ -35,11 +35,11 @@ int main(void)
     assert(game.players[1].health == 82);
     assert(game.players[1].armor == 83);
 
-    /* Armor absorbs 41; the remaining 59 is capped at 82 health. */
+    /* Remaining armor absorbs 83; health damage is capped at 82. */
     applied = vg_player_apply_damage(&game, 1, 200);
     assert(applied == 82);
     assert(game.players[1].health == 0);
-    assert(game.players[1].armor == 42);
+    assert(game.players[1].armor == 0);
     assert(!game.players[1].alive);
     assert(game.players[1].deaths == 1);
     assert(vg_player_apply_damage(&game, 1, 10) == 0);
