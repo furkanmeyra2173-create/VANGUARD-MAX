@@ -24,19 +24,22 @@ int main(void)
     connect_two_teams(&game);
     assert(vg_game_team_count(&game, VG_TEAM_VANGUARD) == 1);
     assert(vg_game_team_count(&game, VG_TEAM_HOSTILE) == 1);
-    assert(!vg_game_start_round(&game) == false);
-
+    assert(vg_game_start_round(&game));
     assert(game.phase == VG_PHASE_FREEZE);
-    assert(!vg_game_begin_live(&game) == false);
+    assert(vg_game_begin_live(&game));
     assert(game.phase == VG_PHASE_LIVE);
 
+    /* 35 incoming damage: 17 absorbed by armor, 18 reaches health. */
     applied = vg_player_apply_damage(&game, 1, 35);
-    assert(applied == 35);
-    assert(game.players[1].health == 65);
+    assert(applied == 18);
+    assert(game.players[1].health == 82);
+    assert(game.players[1].armor == 83);
 
-    applied = vg_player_apply_damage(&game, 1, 100);
-    assert(applied == 65);
+    /* Armor absorbs 41; the remaining 59 is capped at 82 health. */
+    applied = vg_player_apply_damage(&game, 1, 200);
+    assert(applied == 82);
     assert(game.players[1].health == 0);
+    assert(game.players[1].armor == 42);
     assert(!game.players[1].alive);
     assert(game.players[1].deaths == 1);
     assert(vg_player_apply_damage(&game, 1, 10) == 0);
@@ -46,6 +49,7 @@ int main(void)
     assert(game.phase == VG_PHASE_ENDED);
     assert(vg_player_respawn(&game, 1));
     assert(game.players[1].health == VG_DEFAULT_HEALTH);
+    assert(game.players[1].armor == VG_DEFAULT_ARMOR);
     assert(game.players[1].alive);
 
     assert(vg_player_move_speed(&game.players[0], false) == VG_WALK_SPEED);
