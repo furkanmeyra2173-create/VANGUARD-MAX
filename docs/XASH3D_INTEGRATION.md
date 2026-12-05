@@ -2,27 +2,40 @@
 
 ## Engine target
 
-VANGUARD targets Xash3D FWGS. Its `gameinfo.txt` is the game definition read by the engine; it declares the game title, starting map, map spawn entity names, and server game-library path.
+VANGUARD targets Xash3D FWGS. Its `gameinfo.txt` declares the game title, starting map, map spawn entity names, and server game-library path.
 
-## ARM64 library naming
+## Server module proof of integration
 
-The FWGS library naming documentation specifies that non-x86 targets use the server library name from `gamedll_linux`, with the operating-system and architecture suffix inserted before the extension. For the Android ARM64 target, the intended filename is therefore:
+The repository now contains an original VANGUARD server-module scaffold in `engine/vanguard-server/`. It defines a VANGUARD server description, registers a VANGUARD game-rules object, supplies VANGUARD-owned world/player entity types, and exports player-start entities. Player spawning looks for the map's `info_player_start` entity.
+
+GitHub Actions successfully compiled this module as a Linux shared library using the Rust Xash3D SDK. The workflow renames Cargo's `libvanguard.so` output to the engine-facing `vanguard.so` filename and uploads it as `vanguard-xash3d-server-linux`.
+
+This is a server-DLL integration proof, not a playable FPS yet. The player implementation is deliberately minimal: no weapon entities, hit traces, HUD, client/menu DLL, bots, or networking have been connected. The Linux module cannot be loaded by the Android ARM64 engine.
+
+## Android ARM64 module naming
+
+The Xash3D FWGS library naming documentation specifies that non-x86 targets use the server library name from `gamedll_linux`, with the operating-system and architecture suffix inserted before the extension. For the Android ARM64 target, the intended filename is therefore:
 
 ```
 game/vanguard/dlls/vanguard_android_arm64.so
 ```
 
-The current `gameinfo.txt` declares the base name `dlls/vanguard.so`. This is a loader configuration target only: the shared library does not exist yet and must not be treated as a working module.
+The current `gameinfo.txt` declares the base name `dlls/vanguard.so`. The Android ARM64 binary has not been built or tested yet.
 
-## SDK and licensing review
+## SDK source and license
 
-The public `FWGS/xash3d-sdk` repository is a Rust rewrite of the game SDK. Its own README says the project is unfinished. GitHub reports LGPL-3.0 and its LICENSE file contains LGPL-3.0 with additional permissions, while the workspace Cargo metadata declares `Unlicense`; that metadata mismatch must be resolved before vendoring or depending on it. Its Half-Life game example is not VANGUARD code and must not be copied into this project.
+The build uses the public `numas13/xash3d-sdk` repository at the pinned revision `cf309cb777f70b1acb6b0d01382655a814fd39ff`. The SDK's README describes it as a hobby rewrite that is unfinished. Its license is LGPL-3.0 with additional permissions. The build workflow pins the exact revision so a later upstream change cannot silently alter the build.
 
-The older HLSDK headers inspected earlier carry Valve-specific non-commercial restrictions. VANGUARD must not copy those headers or use Half-Life game code without written permission. The next engine-integration task is to verify a compatible, license-clean interface and a minimal original server module before adding any dependency or claiming Xash3D compatibility.
+VANGUARD does not copy the SDK's Half-Life game module, Half-Life game rules, or Half-Life game assets. The VANGUARD server source defines its own minimal world, player, and game-rules types. Before redistributing a combined module, follow the SDK's license requirements and include the corresponding license and source notices.
 
-## Current state
+## Training map
 
-- Engine target and ARM64 server-library naming are documented.
-- The independent C11 rules core has no engine dependency.
-- No server DLL, client DLL, compiled BSP, or playable Xash3D game is present yet.
-- The training `.map` is source geometry only; its placeholder textures still need original texture assets and a compatible map compiler.
+`vanguard_test.map` is source geometry only. It has not been compiled to BSP. Its placeholder texture names still need original VANGUARD textures and a compatible map compiler.
+
+## Current limitations
+
+- Linux server module builds successfully in CI.
+- Android ARM64 server module remains unbuilt.
+- Client DLL and custom HUD/menu are not implemented.
+- Weapon configuration and C rules are implemented and tested independently, but are not yet wired to engine traces or player entities.
+- No playable 3D lobby, bots, or online 5v5 match is present yet.
