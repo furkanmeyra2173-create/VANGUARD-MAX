@@ -99,7 +99,14 @@ impl Entity for VanguardPlayer {
 
 impl EntityPlayer for VanguardPlayer {
     fn select_spawn_point(&self) -> EntityHandle {
-        self.engine().get_world_spawn_entity()
+        let engine = self.engine();
+        if let Some(spot) = engine.entities().by_class_name(c"info_player_start".into()).first() {
+            self.global_state().set_last_spawn(Some(spot));
+            spot
+        } else {
+            log::error!("VANGUARD map has no info_player_start entity");
+            engine.get_world_spawn_entity()
+        }
     }
 
     fn pre_think(&self) {}
