@@ -57,6 +57,31 @@ def validate_gameplay(failures, models):
     except (OSError, ValueError, KeyError, TypeError, AssertionError) as exc:
         failures.append(f"invalid gameplay config: {exc}")
 
+def validate_gameinfo(failures):
+    path = ROOT / "game/vanguard/gameinfo.txt"
+    try:
+        values = {}
+        for raw_line in path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("//"):
+                continue
+            key, _, value = line.partition(" ")
+            values[key] = value.strip().strip('"')
+        expected = {
+            "title": "VANGUARD",
+            "startmap": "vanguard_test",
+            "gamedll_linux": "dlls/vanguard.so",
+            "gamemode": "vanguard",
+        }
+        for key, value in expected.items():
+            if values.get(key) != value:
+                failures.append(f"gameinfo.txt: expected {key} {value!r}, found {values.get(key)!r}")
+        if "hl.dll" in values.get("gamedll_linux", "") or "hl.dll" in values.get("gamedll", ""):
+            failures.append("gameinfo.txt: VANGUARD must not fall back to the Half-Life server DLL")
+        print("OK gameinfo: VANGUARD identity and engine module target valid")
+    except OSError as exc:
+        failures.append(f"cannot read gameinfo.txt: {exc}")
+
 def validate_map(failures):
     path = ROOT / "game/vanguard/maps/vanguard_test.map"
     try:
@@ -77,6 +102,7 @@ def main() -> int:
     failures = []
     models = validate_models(failures)
     validate_gameplay(failures, models)
+    validate_gameinfo(failures)
     validate_map(failures)
     if failures:
         print("\n".join(f"ERROR: {item}" for item in failures), file=sys.stderr)
