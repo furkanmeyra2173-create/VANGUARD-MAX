@@ -4,6 +4,7 @@
 "classname" "worldspawn"
 "message" "VANGUARD - Training Yard"
 "worldtype" "0"
+"wad" "vanguard.wad"
 }
 {
 ( -1024 -1024 -64 ) ( -1024 1024 -64 ) ( -1024 1024 0 ) VANGUARD_FLOOR 0 0 0 1 1
