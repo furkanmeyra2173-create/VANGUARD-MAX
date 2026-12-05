@@ -100,7 +100,7 @@ impl Entity for VanguardPlayer {
 impl EntityPlayer for VanguardPlayer {
     fn select_spawn_point(&self) -> EntityHandle {
         let engine = self.engine();
-        if let Some(spot) = engine.entities().by_class_name(c"info_player_start".into()).first() {
+        if let Some(spot) = engine.entities().by_class_name(c"info_player_start").first() {
             self.global_state().set_last_spawn(Some(spot));
             spot
         } else {
