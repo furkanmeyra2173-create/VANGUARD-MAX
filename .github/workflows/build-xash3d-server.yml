@@ -59,3 +59,36 @@ jobs:
           path: vendor/xash3d-sdk/target/release/vanguard.so
           if-no-files-found: error
           retention-days: 14
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        run: |
+          sdkmanager "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Install Android Rust target
+        run: rustup target add aarch64-linux-android
+
+      - name: Configure Android ARM64 linker
+        run: |
+          mkdir -p vendor/xash3d-sdk/.cargo
+          cat > vendor/xash3d-sdk/.cargo/config.toml <<EOF
+          [target.aarch64-linux-android]
+          linker = "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
+          EOF
+
+      - name: Compile Android ARM64 server module
+        run: cargo build --release --target aarch64-linux-android --manifest-path vendor/xash3d-sdk/Cargo.toml -p vanguard-server
+
+      - name: Set Android Xash3D module filename
+        run: cp vendor/xash3d-sdk/target/aarch64-linux-android/release/libvanguard.so vendor/xash3d-sdk/target/aarch64-linux-android/release/vanguard_android_arm64.so
+
+      - name: Upload Android ARM64 server module
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanguard-xash3d-server-android-arm64
+          path: vendor/xash3d-sdk/target/aarch64-linux-android/release/vanguard_android_arm64.so
+          if-no-files-found: error
+          retention-days: 14
