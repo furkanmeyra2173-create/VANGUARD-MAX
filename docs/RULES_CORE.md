@@ -6,17 +6,19 @@ This is an original, engine-independent C11 gameplay component for VANGUARD.
 - Ten player slots, split into two teams of up to five.
 - Lobby, freeze-time, live-round, and round-ended phases.
 - Round start requires at least one connected player on each team.
-- Every connected team member is restored to full health and armor at round start.
-- Health, armor, death, respawn, team scores, and walk/sprint speed rules.
-- Armor absorbs up to 50% of incoming damage, consuming one armor point per damage point absorbed.
-- Damage is limited to the target's remaining health; dead or disconnected players cannot be damaged.
+- Every connected team member starts with full health and armor.
+- Health, armor absorption, death, respawn, team scores, and walk/sprint speed.
+- Initial sidearm with a 12-round magazine and 48 reserve rounds.
+- Original weapon definitions for sidearm, assault rifle, SMG, and shotgun, including price, damage, magazine size, reserve ammunition, fire interval, and reload duration.
+- Buying is restricted to freeze time; purchases deduct money and replace the active weapon.
+- Fire-rate limiting, empty-magazine handling, timed reload, and reserve-ammo accounting.
+- Round-end money awards: 3000 for winners and 1900 for the losing team, capped at 16000.
 - Automatic round win when one team has no living players and the opposing team has at least one.
-- C API so a future, legally compatible engine adapter can call the rules without depending on a UI.
 
 ## Build and tests
-GitHub Actions compiles the C11 static library with warnings treated as errors and runs unit tests. The resulting `libvanguard_rules.a` is a Linux CI artifact for now. Tests cover round transitions, armor absorption, lethal damage, automatic elimination wins, round reset, respawn, movement speed, and invalid slots.
+GitHub Actions compiles the C11 static library with warnings treated as errors and runs unit tests. The Linux static-library artifact is a development component, not a playable game or Xash3D DLL. Tests cover team/round transitions, weapon purchase, fire rate, ammunition, reload timing, armor absorption, lethal damage, elimination wins, round economy, and movement speed.
 
 ## Important boundary
-This library is not an Xash3D game DLL. It does not export the GoldSrc server/client entry points and cannot yet be loaded by Xash3D. The Xash3D/GoldSrc game interface headers inspected for this project contain Valve LLC restrictions. Do not copy those headers or use Valve/HLSDK code in VANGUARD without written permission. A separate Rust-based Xash3D SDK exists under LGPL-3.0, but it is marked unfinished by its maintainer and must be evaluated carefully before choosing it as the integration path.
+This library is not yet an Xash3D game DLL. It does not export the engine's server/client entry points. The separate Rust Xash3D SDK rewrite uses LGPL-3.0 and is explicitly unfinished by its maintainer. Its generic server API can be evaluated for a clean integration path, but no Half-Life game source or assets are to be copied into VANGUARD. The exact module integration still requires a minimal VANGUARD-owned player/world implementation and engine-side validation.
 
-The gameplay configuration remains the source of intended design values; this core currently implements the initial round, team, health, armor, and movement subset in C.
+The gameplay configuration remains a design baseline; the values become active only where implemented in this C rules core or a future engine adapter.
