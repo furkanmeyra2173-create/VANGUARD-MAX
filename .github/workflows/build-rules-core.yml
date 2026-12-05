@@ -1,0 +1,41 @@
+name: VANGUARD rules core build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout VANGUARD
+        uses: actions/checkout@v4
+
+      - name: Compile native rules core
+        run: |
+          mkdir -p build
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -O2 \
+            -Isrc/rules -c src/rules/vanguard_rules.c \
+            -o build/vanguard_rules.o
+          ar rcs build/libvanguard_rules.a build/vanguard_rules.o
+
+      - name: Build and run rules tests
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -O2 \
+            -Isrc/rules src/rules/vanguard_rules.c tests/test_rules.c \
+            -o build/test_vanguard_rules
+          ./build/test_vanguard_rules
+
+      - name: Upload compiled rules-core library
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanguard-rules-core-linux
+          path: build/libvanguard_rules.a
+          if-no-files-found: error
+          retention-days: 14
