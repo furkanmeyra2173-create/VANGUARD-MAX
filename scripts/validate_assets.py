@@ -16,6 +16,12 @@ EXPECTED = {
 }
 MAGIC = b"IDST"
 SUPPORTED_VERSIONS = {10}
+EXPECTED_WEAPONS = {
+    "sidearm": (0, 24, 12, 48, 350, 1500),
+    "rifle": (2700, 34, 30, 90, 95, 2300),
+    "smg": (1700, 24, 30, 120, 75, 2100),
+    "shotgun": (2000, 64, 8, 32, 800, 2500),
+}
 
 def validate_models(failures):
     found = set()
@@ -50,10 +56,23 @@ def validate_gameplay(failures, models):
         assert config["game"] == "VANGUARD"
         assert config["team_size"] == 5
         assert config["round"]["round_time_seconds"] > 0
+        assert config["round"]["starting_money"] == 800
+        weapons = config["weapons"]["catalog"]
+        actual = {
+            item["id"]: (
+                item["price"], item["damage"], item["magazine"],
+                item["reserve_ammo"], item["fire_interval_ms"], item["reload_time_ms"]
+            )
+            for item in weapons
+        }
+        if actual != EXPECTED_WEAPONS:
+            failures.append(f"weapon catalog mismatch: expected {EXPECTED_WEAPONS}, found {actual}")
+        if config["weapons"]["starting_weapon"] != "sidearm":
+            failures.append("weapon catalog: starting weapon must be sidearm")
         for team in config["teams"]:
             if team["model"].removeprefix("models/player/") not in models:
                 failures.append(f"team {team['id']} references missing model {team['model']}")
-        print("OK gameplay config: JSON and core values valid")
+        print("OK gameplay config: round economy, weapon catalog, and team model paths valid")
     except (OSError, ValueError, KeyError, TypeError, AssertionError) as exc:
         failures.append(f"invalid gameplay config: {exc}")
 
@@ -107,7 +126,7 @@ def main() -> int:
     if failures:
         print("\n".join(f"ERROR: {item}" for item in failures), file=sys.stderr)
         return 1
-    print(f"Validated {len(models)} MDL model(s), gameplay config, and map source.")
+    print(f"Validated {len(models)} MDL model(s), weapon/economy config, gameinfo, and map source.")
     return 0
 
 if __name__ == "__main__":
