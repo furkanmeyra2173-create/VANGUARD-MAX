@@ -1,0 +1,16 @@
+[package]
+name = "vanguard-server"
+version = "0.1.0"
+license = "MIT"
+edition = "2024"
+publish = false
+
+[lib]
+name = "vanguard"
+crate-type = ["cdylib"]
+
+[dependencies]
+log = "0.4"
+libc = "0.2"
+xash3d-allocator = { path = "../../../crates/allocator" }
+xash3d-server = { path = "../../../engine/server" }
