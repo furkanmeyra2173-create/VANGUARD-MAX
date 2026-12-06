@@ -1,5 +1,6 @@
 // VANGUARD network delta tables.
 // These definitions describe GoldSrc-compatible network fields only.
+Custom encoder callbacks are disabled until VANGUARD exports matching callbacks.
 // They are original game protocol configuration, not Valve game assets.
 
 clientdata_t none
@@ -38,7 +39,7 @@ clientdata_t none
     DEFINE_DELTA( waterlevel, DT_INTEGER, 2, 1.0 )
 }
 
-entity_state_t gamedll Entity_Encode
+entity_state_t none
 {
     DEFINE_DELTA( animtime, DT_TIMEWINDOW_8, 8, 1.0 ),
     DEFINE_DELTA( frame, DT_FLOAT, 8, 1.0 ),
@@ -94,7 +95,7 @@ entity_state_t gamedll Entity_Encode
     DEFINE_DELTA( playerclass, DT_INTEGER, 1, 1.0 )
 }
 
-entity_state_player_t gamedll Player_Encode
+entity_state_player_t none
 {
     DEFINE_DELTA( animtime, DT_TIMEWINDOW_8, 8, 1.0 ),
     DEFINE_DELTA( frame, DT_FLOAT, 8, 1.0 ),
@@ -147,7 +148,7 @@ entity_state_player_t gamedll Player_Encode
     DEFINE_DELTA( spectator, DT_INTEGER, 1, 1.0 )
 }
 
-custom_entity_state_t gamedll Custom_Encode
+custom_entity_state_t none
 {
     DEFINE_DELTA( rendermode, DT_INTEGER, 8, 1.0 ),
     DEFINE_DELTA( origin[0], DT_SIGNED | DT_FLOAT, 17, 8.0 ),
