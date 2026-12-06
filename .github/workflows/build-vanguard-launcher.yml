@@ -39,7 +39,7 @@ jobs:
 
       - name: Install Android NDK versions
         run: |
-          sdkmanager "ndk;26.1.10909125" "ndk;27.2.12479018"
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1" "ndk;26.1.10909125" "ndk;27.2.12479018"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       - name: Install Rust and Android target
