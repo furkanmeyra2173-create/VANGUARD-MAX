@@ -1,0 +1,148 @@
+name: VANGUARD Android launcher CI (ARM64 test)
+# Uses the hosted runner Android SDK; avoid deprecated setup-android tools package.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "launcher/**"]
+    paths:
+      - "engine/vanguard-server/**"
+      - "game/vanguard/**"
+      - "scripts/prepare_xash_launcher.py"
+      - ".github/workflows/build-vanguard-launcher-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "engine/vanguard-server/**"
+      - "game/vanguard/**"
+      - "scripts/prepare_xash_launcher.py"
+      - ".github/workflows/build-vanguard-launcher.yml"
+      - ".github/workflows/build-vanguard-launcher-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-launcher:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout VANGUARD
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream Xash3D Android launcher and engine submodules
+        uses: actions/checkout@v4
+        with:
+          repository: FWGS/xash3d-android-project
+          ref: gradle
+          path: launcher-src
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 11076708
+          accept-android-sdk-licenses: true
+          packages: platform-tools
+
+      - name: Install Android SDK packages
+        run: |
+          set -eux
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/12.0/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          fi
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1" "ndk;27.2.12479018"
+
+      - name: Configure Android NDK
+        run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Install Rust and Android target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Add VANGUARD server crate to pinned Xash3D Rust SDK workspace
+        run: |
+          git clone https://github.com/numas13/xash3d-sdk.git vendor/xash3d-sdk
+          cd vendor/xash3d-sdk
+          git checkout cf309cb777f70b1acb6b0d01382655a814fd39ff
+          mkdir -p games/vanguard
+          cp -R "$GITHUB_WORKSPACE/engine/vanguard-server" games/vanguard/server
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Cargo.toml")
+          s = p.read_text()
+          marker = '    "games/half-life/*",'
+          if '"games/vanguard/*"' not in s:
+              if marker not in s:
+                  raise SystemExit("SDK workspace member marker not found")
+              s = s.replace(marker, marker + '\n    "games/vanguard/*",', 1)
+          p.write_text(s)
+          PY
+
+      - name: Configure Android Rust linker
+        working-directory: vendor/xash3d-sdk
+        run: |
+          mkdir -p .cargo
+          cat > .cargo/config.toml <<EOF
+          [target.aarch64-linux-android]
+          linker = "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
+          EOF
+
+      - name: Build VANGUARD Android server module
+        working-directory: vendor/xash3d-sdk
+        run: cargo build --release --target aarch64-linux-android -p vanguard-server
+
+      - name: Verify and stage Android server module
+        run: |
+          set -eux
+          LIB="vendor/xash3d-sdk/target/aarch64-linux-android/release/libvanguard.so"
+          test -s "$LIB"
+          LLVM="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          "$LLVM/llvm-readelf" -h "$LIB" | grep -q "AArch64"
+          "$LLVM/llvm-nm" -D --defined-only "$LIB" > /tmp/vanguard-exports.txt
+          for symbol in GiveFnptrsToDll GetEntityAPI GetEntityAPI2 GetNewDLLFunctions; do
+            grep -q "$symbol" /tmp/vanguard-exports.txt
+          done
+          mkdir -p launcher-src/app/src/main/jniLibs/arm64-v8a
+          cp "$LIB" launcher-src/app/src/main/jniLibs/arm64-v8a/libvanguard_android_arm64.so
+
+      - name: Apply VANGUARD launcher configuration
+        run: python3 scripts/prepare_xash_launcher.py launcher-src
+
+      - name: Build VANGUARD launcher APK
+        working-directory: launcher-src
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Verify APK contains the VANGUARD module
+        run: |
+          set -eux
+          APK="launcher-src/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/libvanguard_android_arm64.so"
+          unzip -p "$APK" lib/arm64-v8a/libvanguard_android_arm64.so > /tmp/embedded-vanguard.so
+          LLVM="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          "$LLVM/llvm-readelf" -h /tmp/embedded-vanguard.so | grep -q "AArch64"
+          "$LLVM/llvm-nm" -D --defined-only /tmp/embedded-vanguard.so > /tmp/embedded-exports.txt
+          for symbol in GiveFnptrsToDll GetEntityAPI GetEntityAPI2 GetNewDLLFunctions; do
+            grep -q "$symbol" /tmp/embedded-exports.txt
+          done
+          test -s /tmp/embedded-vanguard.so
+
+      - name: Upload VANGUARD ARM64 launcher test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanguard-launcher-android-arm64-debug
+          path: launcher-src/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

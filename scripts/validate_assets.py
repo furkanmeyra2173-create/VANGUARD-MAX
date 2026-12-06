@@ -101,6 +101,33 @@ def validate_gameinfo(failures):
     except OSError as exc:
         failures.append(f"cannot read gameinfo.txt: {exc}")
 
+def validate_delta_tables(failures):
+    """Ensure Xash3D's mandatory network delta script is present and structurally valid."""
+    path = ROOT / "game/vanguard/delta.lst"
+    required = (
+        "clientdata_t none",
+        "entity_state_t none",
+        "entity_state_player_t none",
+        "custom_entity_state_t none",
+        "usercmd_t none",
+        "weapon_data_t none",
+        "event_t none",
+    )
+    try:
+        source = path.read_text(encoding="utf-8")
+        for section in required:
+            if section not in source:
+                failures.append(f"delta.lst: missing required section {section!r}")
+        if source.count("{") != source.count("}"):
+            failures.append("delta.lst: unbalanced section braces")
+        if "DEFINE_DELTA(" not in source or source.count("DEFINE_DELTA(") < 50:
+            failures.append("delta.lst: expected complete network field definitions")
+        if "DEFINE_DELTA_POST(" not in source:
+            failures.append("delta.lst: missing post-multiplier parser coverage")
+        print("OK delta tables: all seven GoldSrc-compatible network tables are present")
+    except OSError as exc:
+        failures.append(f"cannot read game/vanguard/delta.lst: {exc}")
+
 def validate_map(failures):
     path = ROOT / "game/vanguard/maps/vanguard_test.map"
     try:
@@ -133,11 +160,12 @@ def main() -> int:
     models = validate_models(failures)
     validate_gameplay(failures, models)
     validate_gameinfo(failures)
+    validate_delta_tables(failures)
     validate_map(failures)
     if failures:
         print("\n".join(f"ERROR: {item}" for item in failures), file=sys.stderr)
         return 1
-    print(f"Validated {len(models)} MDL model(s), weapon/economy config, gameinfo, and map source.")
+    print(f"Validated {len(models)} MDL model(s), weapon/economy config, gameinfo, delta tables, and map source.")
     return 0
 
 if __name__ == "__main__":
