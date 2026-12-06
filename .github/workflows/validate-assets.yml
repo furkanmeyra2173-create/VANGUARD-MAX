@@ -25,6 +25,7 @@ jobs:
           mkdir -p dist/vanguard/models/player
           mkdir -p dist/vanguard/cfg
           cp game/vanguard/gameinfo.txt dist/vanguard/gameinfo.txt
+          cp game/vanguard/delta.lst dist/vanguard/delta.lst
           cp game/vanguard/cfg/autoexec.cfg dist/vanguard/cfg/autoexec.cfg
           cp -R assets/models/player/. dist/vanguard/models/player/
           cat > dist/vanguard/BUILD_STATUS.txt <<'EOF'
