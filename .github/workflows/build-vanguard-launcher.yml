@@ -10,6 +10,13 @@ on:
       - "game/vanguard/**"
       - "scripts/prepare_xash_launcher.py"
       - ".github/workflows/build-vanguard-launcher.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "engine/vanguard-server/**"
+      - "game/vanguard/**"
+      - "scripts/prepare_xash_launcher.py"
+      - ".github/workflows/build-vanguard-launcher.yml"
 
 permissions:
   contents: read
