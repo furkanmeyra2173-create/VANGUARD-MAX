@@ -62,7 +62,7 @@ jobs:
           if '"games/vanguard/*"' not in s:
               if marker not in s:
                   raise SystemExit("SDK workspace member marker not found")
-              s = s.replace(marker, marker + '\\n    "games/vanguard/*",', 1)
+              s = s.replace(marker, marker + '\n    "games/vanguard/*",', 1)
           p.write_text(s)
           PY
 
