@@ -1,3 +1,4 @@
+# Launcher CI trigger: SDK setup no longer requests the obsolete tools package.
 #!/usr/bin/env python3
 """Apply the VANGUARD-specific overlay to the upstream Xash3D Android launcher."""
 # Keep launcher modifications isolated from upstream source until CI checkout.
