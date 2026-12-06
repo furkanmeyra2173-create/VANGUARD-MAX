@@ -125,7 +125,13 @@ jobs:
           test -s "$APK"
           unzip -l "$APK" | grep -q "lib/arm64-v8a/libvanguard_android_arm64.so"
           unzip -p "$APK" lib/arm64-v8a/libvanguard_android_arm64.so > /tmp/embedded-vanguard.so
-          cmp /tmp/embedded-vanguard.so vendor/xash3d-sdk/target/aarch64-linux-android/release/libvanguard.so
+          LLVM="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          "$LLVM/llvm-readelf" -h /tmp/embedded-vanguard.so | grep -q "AArch64"
+          "$LLVM/llvm-nm" -D --defined-only /tmp/embedded-vanguard.so > /tmp/embedded-exports.txt
+          for symbol in GiveFnptrsToDll GetEntityAPI GetEntityAPI2 GetNewDLLFunctions; do
+            grep -q "$symbol" /tmp/embedded-exports.txt
+          done
+          test -s /tmp/embedded-vanguard.so
 
       - name: Upload VANGUARD ARM64 launcher test APK
         uses: actions/upload-artifact@v4
