@@ -1,4 +1,5 @@
 name: VANGUARD Android launcher (ARM64 test)
+# Uses the hosted runner Android SDK; avoid deprecated setup-android tools package.
 
 on:
   workflow_dispatch:
