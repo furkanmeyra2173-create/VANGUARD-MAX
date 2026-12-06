@@ -1,0 +1,1 @@
+VANGUARD Android launcher builds are configured in .github/workflows/build-vanguard-launcher.yml. The first validation target is ARM64; the Xash3D Android game library is embedded in the launcher APK and game content remains separate.
