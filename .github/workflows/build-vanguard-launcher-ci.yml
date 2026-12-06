@@ -17,6 +17,7 @@ on:
       - "game/vanguard/**"
       - "scripts/prepare_xash_launcher.py"
       - ".github/workflows/build-vanguard-launcher.yml"
+      - ".github/workflows/build-vanguard-launcher-ci.yml"
 
 permissions:
   contents: read
