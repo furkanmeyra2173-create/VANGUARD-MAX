@@ -106,9 +106,9 @@ def validate_delta_tables(failures):
     path = ROOT / "game/vanguard/delta.lst"
     required = (
         "clientdata_t none",
-        "entity_state_t gamedll Entity_Encode",
-        "entity_state_player_t gamedll Player_Encode",
-        "custom_entity_state_t gamedll Custom_Encode",
+        "entity_state_t none",
+        "entity_state_player_t none",
+        "custom_entity_state_t none",
         "usercmd_t none",
         "weapon_data_t none",
         "event_t none",
