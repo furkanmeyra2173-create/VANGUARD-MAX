@@ -20,7 +20,7 @@ The Xash3D FWGS library naming documentation specifies that non-x86 targets use 
 game/vanguard/dlls/vanguard_android_arm64.so
 ```
 
-The current `gameinfo.txt` declares the base name `dlls/vanguard.so`. The Android ARM64 binary has not been built or tested yet.
+The current `gameinfo.txt` declares the base name `dlls/vanguard.so`. The repository now defines a VANGUARD Android launcher build that embeds the ARM64 server module in the launcher APK and passes the app's native library directory through `XASH3D_GAMELIBDIR`. The workflow still needs a successful CI run and physical-device runtime test before this path can be considered verified.
 
 ## SDK source and license
 
@@ -35,7 +35,7 @@ VANGUARD does not copy the SDK's Half-Life game module, Half-Life game rules, or
 ## Current limitations
 
 - Linux server module builds successfully in CI.
-- Android ARM64 server module remains unbuilt.
+- Android ARM64 launcher workflow has been added; successful build and runtime load remain unverified.
 - Client DLL and custom HUD/menu are not implemented.
 - Weapon configuration and C rules are implemented and tested independently, but are not yet wired to engine traces or player entities.
 - No playable 3D lobby, bots, or online 5v5 match is present yet.
