@@ -1,0 +1,45 @@
+name: Package VANGUARD Full Project
+
+on:
+  push:
+    branches:
+      - launcher/android-arm64
+    paths:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout complete project
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Package complete source and game assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          zip -r dist/VANGUARD-MAX-FULL-PROJECT.zip . \
+            -x '.git/*' \
+               'dist/*' \
+               '**/.DS_Store' \
+               '**/Thumbs.db'
+          test -s dist/VANGUARD-MAX-FULL-PROJECT.zip
+          echo "Archive size:"
+          du -h dist/VANGUARD-MAX-FULL-PROJECT.zip
+          echo "Included model assets:"
+          unzip -l dist/VANGUARD-MAX-FULL-PROJECT.zip | grep 'assets/models/player/'
+
+      - name: Upload full project ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: VANGUARD-MAX-FULL-PROJECT
+          path: dist/VANGUARD-MAX-FULL-PROJECT.zip
+          if-no-files-found: error
+          retention-days: 30
