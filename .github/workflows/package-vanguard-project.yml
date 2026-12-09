@@ -20,6 +20,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Generate original Xash3D console charset
+        run: |
+          python3 -m pip install --disable-pip-version-check Pillow
+          python3 scripts/generate_conchars.py
+          python3 scripts/validate_assets.py
+
       - name: Package complete source and game assets
         shell: bash
         run: |
