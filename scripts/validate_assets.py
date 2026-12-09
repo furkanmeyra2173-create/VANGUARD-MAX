@@ -155,11 +155,27 @@ def validate_map(failures):
     except OSError as exc:
         failures.append(f"cannot read map source: {exc}")
 
+
+def validate_conchars(failures):
+    """Check Xash3D's mandatory original 128x128 console character texture."""
+    path = ROOT / "game/vanguard/gfx/conchars"
+    try:
+        data = path.read_bytes()
+        if len(data) != 128 * 128:
+            failures.append(f"gfx/conchars: expected 16384 raw indexed pixels, found {len(data)} bytes")
+        elif not set(data).issubset({0, 15}) or 15 not in data:
+            failures.append("gfx/conchars: expected transparent index 0 and foreground palette index 15")
+        else:
+            print("OK gfx/conchars: original 128x128 Quake-format console atlas is present")
+    except OSError as exc:
+        failures.append(f"missing game/vanguard/gfx/conchars: {exc}")
+
 def main() -> int:
     failures = []
     models = validate_models(failures)
     validate_gameplay(failures, models)
     validate_gameinfo(failures)
+    validate_conchars(failures)
     validate_delta_tables(failures)
     validate_map(failures)
     if failures:
