@@ -17,15 +17,22 @@ jobs:
       - name: Checkout VANGUARD
         uses: actions/checkout@v4
 
-      - name: Validate GoldSrc model files
+      - name: Generate original Xash3D console charset
+        run: |
+          python3 -m pip install --disable-pip-version-check Pillow
+          python3 scripts/generate_conchars.py
+
+      - name: Validate VANGUARD game assets
         run: python3 scripts/validate_assets.py
 
       - name: Assemble standalone game-content folder
         run: |
           mkdir -p dist/vanguard/models/player
           mkdir -p dist/vanguard/cfg
+          mkdir -p dist/vanguard/gfx
           cp game/vanguard/gameinfo.txt dist/vanguard/gameinfo.txt
           cp game/vanguard/delta.lst dist/vanguard/delta.lst
+          cp game/vanguard/gfx/conchars dist/vanguard/gfx/conchars
           cp game/vanguard/cfg/autoexec.cfg dist/vanguard/cfg/autoexec.cfg
           cp -R assets/models/player/. dist/vanguard/models/player/
           cat > dist/vanguard/BUILD_STATUS.txt <<'EOF'
