@@ -1,8 +1,6 @@
 // VANGUARD network delta tables.
 // These definitions describe GoldSrc-compatible network fields only.
-Custom encoder callbacks are disabled until VANGUARD exports matching callbacks.
-// They are original game protocol configuration, not Valve game assets.
-
+// 
 clientdata_t none
 {
     DEFINE_DELTA( flTimeStepSound, DT_INTEGER, 10, 1.0 ),
