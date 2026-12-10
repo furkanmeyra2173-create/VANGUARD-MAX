@@ -75,8 +75,6 @@ jobs:
           test -s game/vanguard/gfx.wad
           mkdir -p dist/VANGUARD-MAX-FULL-PROJECT
           cp -a assets game src engine scripts docs tests README.md .github dist/VANGUARD-MAX-FULL-PROJECT/
-          cp -a game/vanguard/maps/vanguard_test.bsp game/vanguard/maps/vanguard.wad game/vanguard/maps/vanguard_test.map dist/VANGUARD-MAX-FULL-PROJECT/game/vanguard/maps/
-          cp -a game/vanguard/gfx.wad dist/VANGUARD-MAX-FULL-PROJECT/game/vanguard/
           echo "Runtime map assets:"
           ls -lh dist/VANGUARD-MAX-FULL-PROJECT/game/vanguard/maps/
           echo "Project package size:"
