@@ -7,7 +7,7 @@ VANGUARD is an original tactical FPS project targeting the Xash3D FWGS engine.
 - Xash3D FWGS is the engine target; no Godot dependency.
 - No Half-Life/Valve game assets or runtime content are included.
 - The five supplied GoldSrc player models are retained under `assets/models/player/`.
-- Android ARM64 is the first runtime target; APK packaging is not part of the current development milestone.
+- Android ARM64 is the first runtime target; a dedicated debug launcher APK is being prepared for device validation (not a release game package).
 
 ## Current repository contents
 - `game/vanguard/`: initial Xash3D game definition and configuration, including the weapon catalog.
@@ -17,7 +17,7 @@ VANGUARD is an original tactical FPS project targeting the Xash3D FWGS engine.
 - `.github/workflows/`: asset validation and native rules-core CI.
 
 ## Current build status
-The asset CI workflow validates and packages game content. A separate CI workflow compiles and tests the original C11 rules core and uploads a Linux static-library artifact. These are development components, **not yet a playable game or Xash3D DLL**. A minimal Linux Xash3D server module now compiles in CI, but it is not yet a playable FPS. Android ARM64 server compilation, client/menu integration, weapon-to-engine wiring, a compiled BSP test map, and original textures are still required. The model validator checks the MDL header and declared file length; it does not prove that all model textures or animations are visually correct in-engine.
+The asset CI workflow validates and packages game content. A separate CI workflow compiles and tests the original C11 rules core and uploads a Linux static-library artifact. These are development components, **not yet a playable game or Xash3D DLL**. A minimal Linux Xash3D server module now compiles in CI, but it is not yet a playable FPS. A dedicated Android launcher build is now defined in `.github/workflows/build-vanguard-launcher.yml`. Its first ARM64 APK is a loader test only; client/menu integration, weapon-to-engine wiring, and complete playable-game content remain separate work. The model validator checks the MDL header and declared file length; it does not prove that all model textures or animations are visually correct in-engine.
 
 ## Engine integration
 See [docs/XASH3D_INTEGRATION.md](docs/XASH3D_INTEGRATION.md) for the compiled Linux server-module status, Android ARM64 naming target, and SDK/license review. The engine's `gameinfo.txt` format and library naming are documented by the upstream project:
