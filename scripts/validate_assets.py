@@ -2,6 +2,7 @@
 """Validate VANGUARD GoldSrc MDL assets and original game configuration."""
 from pathlib import Path
 import json
+import re
 import struct
 import sys
 
@@ -16,6 +17,15 @@ EXPECTED = {
 }
 MAGIC = b"IDST"
 SUPPORTED_VERSIONS = {10}
+EXPECTED_DELTA_STRUCTS = {
+    "clientdata_t",
+    "entity_state_t",
+    "entity_state_player_t",
+    "custom_entity_state_t",
+    "usercmd_t",
+    "weapon_data_t",
+    "event_t",
+}
 EXPECTED_WEAPONS = {
     "sidearm": (0, 24, 12, 48, 350, 1500),
     "rifle": (2700, 34, 30, 90, 95, 2300),
@@ -102,29 +112,26 @@ def validate_gameinfo(failures):
         failures.append(f"cannot read gameinfo.txt: {exc}")
 
 def validate_delta_tables(failures):
-    """Ensure Xash3D's mandatory network delta script is present and structurally valid."""
+    """Reject misspelled or unsupported top-level Xash3D delta struct names."""
     path = ROOT / "game/vanguard/delta.lst"
-    required = (
-        "clientdata_t none",
-        "entity_state_t none",
-        "entity_state_player_t none",
-        "custom_entity_state_t none",
-        "usercmd_t none",
-        "weapon_data_t none",
-        "event_t none",
-    )
     try:
         source = path.read_text(encoding="utf-8")
-        for section in required:
-            if section not in source:
-                failures.append(f"delta.lst: missing required section {section!r}")
+        declared = set(re.findall(r"^([A-Za-z_][A-Za-z0-9_]*)\s+none\s*$", source, re.MULTILINE))
+        unknown = declared - EXPECTED_DELTA_STRUCTS
+        missing = EXPECTED_DELTA_STRUCTS - declared
+        for name in sorted(unknown):
+            failures.append(f"delta.lst: unsupported Xash3D struct {name!r}")
+        for name in sorted(missing):
+            failures.append(f"delta.lst: missing supported struct {name!r}")
         if source.count("{") != source.count("}"):
             failures.append("delta.lst: unbalanced section braces")
         if "DEFINE_DELTA(" not in source or source.count("DEFINE_DELTA(") < 50:
             failures.append("delta.lst: expected complete network field definitions")
         if "DEFINE_DELTA_POST(" not in source:
             failures.append("delta.lst: missing post-multiplier parser coverage")
-        print("OK delta tables: all seven GoldSrc-compatible network tables are present")
+        if re.search(r"(?im)^\s*Costum\b", source):
+            failures.append("delta.lst: misspelled 'Costum' struct token; use custom_entity_state_t")
+        print(f"OK delta tables: {len(declared)} supported Xash3D struct names verified")
     except OSError as exc:
         failures.append(f"cannot read game/vanguard/delta.lst: {exc}")
 
