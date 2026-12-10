@@ -65,6 +65,13 @@ jobs:
           print(f"Verified BSP30 ({bsp.stat().st_size} bytes) and WAD3 ({wad.stat().st_size} bytes)")
           PY
 
+      - name: Stage player models in Xash3D runtime paths
+        run: |
+          mkdir -p game/vanguard/models/player
+          cp -a assets/models/player/. game/vanguard/models/player/
+          test -s game/vanguard/models/player/gign/gign.mdl
+          test -s game/vanguard/models/player/terror/terror.mdl
+
       - name: Validate game content and package source
         shell: bash
         run: |
@@ -77,6 +84,8 @@ jobs:
           cp -a assets game src engine scripts docs tests README.md .github dist/VANGUARD-MAX-FULL-PROJECT/
           echo "Runtime map assets:"
           ls -lh dist/VANGUARD-MAX-FULL-PROJECT/game/vanguard/maps/
+          echo "Runtime player models:"
+          find dist/VANGUARD-MAX-FULL-PROJECT/game/vanguard/models/player -name '*.mdl' -printf '%p %s bytes\n'
           echo "Project package size:"
           du -sh dist/VANGUARD-MAX-FULL-PROJECT
 
