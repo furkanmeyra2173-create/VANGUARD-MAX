@@ -20,32 +20,72 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Generate original Xash3D console charset
+      - name: Install map compiler dependencies
         run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ git python3-pip python3-venv
+
+      - name: Build GoldSrc map compiler
+        run: |
+          git clone --depth 1 https://github.com/speedrun-16/hltools.git /tmp/hltools
+          sed -i '1i#include <algorithm>' /tmp/hltools/src/rad/lightmap.cpp
+          cmake -S /tmp/hltools -B /tmp/hltools/build -DCMAKE_BUILD_TYPE=Release -DHLTOOLS_GPU=OFF
+          cmake --build /tmp/hltools/build --parallel 2 --target hltools
+          test -x /tmp/hltools/bin/hltools
+
+      - name: Generate original textures, WAD and BSP30 training map
+        run: |
+          set -euo pipefail
           python3 -m pip install --disable-pip-version-check Pillow
           python3 scripts/generate_conchars.py
-          python3 scripts/validate_assets.py
+          python3 -m venv /tmp/texture-venv
+          /tmp/texture-venv/bin/pip install --disable-pip-version-check Pillow
+          /tmp/texture-venv/bin/python scripts/build_vanguard_map.py
+          /tmp/hltools/bin/hltools wad build game/vanguard/textures vanguard.wad
+          test -s vanguard.wad
+          mv vanguard.wad game/vanguard/maps/vanguard.wad
+          cd game/vanguard/maps
+          /tmp/hltools/bin/hltools csg -threads 1 vanguard_test.map
+          test -s vanguard_test.bsp
+          /tmp/hltools/bin/hltools bsp -threads 1 vanguard_test.map
+          /tmp/hltools/bin/hltools vis -fast -threads 1 vanguard_test.map
+          test -s vanguard_test.bsp
+          /tmp/hltools/bin/hltools bsp info vanguard_test.bsp
+          cp vanguard.wad ../gfx.wad
+          python3 - <<'PY'
+          import struct
+          from pathlib import Path
+          bsp = Path("vanguard_test.bsp")
+          version = struct.unpack("<i", bsp.read_bytes()[:4])[0]
+          if version != 30:
+              raise SystemExit(f"Expected GoldSrc BSP30 (30), got {version}")
+          wad = Path("vanguard.wad")
+          if wad.read_bytes()[:4] != b"WAD3":
+              raise SystemExit("Generated texture archive is not WAD3")
+          print(f"Verified BSP30 ({bsp.stat().st_size} bytes) and WAD3 ({wad.stat().st_size} bytes)")
+          PY
 
-      - name: Package complete source and game assets
+      - name: Validate game content and package source
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p dist
-          zip -r dist/VANGUARD-MAX-FULL-PROJECT.zip . \
-            -x '.git/*' \
-               'dist/*' \
-               '**/.DS_Store' \
-               '**/Thumbs.db'
-          test -s dist/VANGUARD-MAX-FULL-PROJECT.zip
-          echo "Archive size:"
-          du -h dist/VANGUARD-MAX-FULL-PROJECT.zip
-          echo "Included model assets:"
-          unzip -l dist/VANGUARD-MAX-FULL-PROJECT.zip | grep 'assets/models/player/'
+          python3 scripts/validate_assets.py
+          test -s game/vanguard/maps/vanguard_test.bsp
+          test -s game/vanguard/maps/vanguard.wad
+          test -s game/vanguard/gfx.wad
+          mkdir -p dist/VANGUARD-MAX-FULL-PROJECT
+          cp -a assets game src engine scripts docs tests README.md .github dist/VANGUARD-MAX-FULL-PROJECT/
+          cp -a game/vanguard/maps/vanguard_test.bsp game/vanguard/maps/vanguard.wad game/vanguard/maps/vanguard_test.map dist/VANGUARD-MAX-FULL-PROJECT/game/vanguard/maps/
+          cp -a game/vanguard/gfx.wad dist/VANGUARD-MAX-FULL-PROJECT/game/vanguard/
+          echo "Runtime map assets:"
+          ls -lh dist/VANGUARD-MAX-FULL-PROJECT/game/vanguard/maps/
+          echo "Project package size:"
+          du -sh dist/VANGUARD-MAX-FULL-PROJECT
 
       - name: Upload full project ZIP
         uses: actions/upload-artifact@v4
         with:
           name: VANGUARD-MAX-FULL-PROJECT
-          path: dist/VANGUARD-MAX-FULL-PROJECT.zip
+          path: dist/VANGUARD-MAX-FULL-PROJECT/
           if-no-files-found: error
           retention-days: 30
