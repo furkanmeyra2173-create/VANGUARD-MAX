@@ -8,6 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_ROOT = ROOT / "assets" / "models" / "player"
+RUNTIME_ROOT = ROOT / "game" / "vanguard"
 EXPECTED = {
     "gign/gign.mdl",
     "gsg9/gsg9.mdl",
@@ -80,8 +81,12 @@ def validate_gameplay(failures, models):
         if config["weapons"]["starting_weapon"] != "sidearm":
             failures.append("weapon catalog: starting weapon must be sidearm")
         for team in config["teams"]:
-            if team["model"].removeprefix("models/player/") not in models:
-                failures.append(f"team {team['id']} references missing model {team['model']}")
+            model_rel = team["model"].removeprefix("models/player/")
+            if model_rel not in models:
+                failures.append(f"team {team['id']} references missing model asset {team['model']}")
+            runtime_model = RUNTIME_ROOT / team["model"]
+            if (RUNTIME_ROOT / "models/player").exists() and not runtime_model.is_file():
+                failures.append(f"runtime model is not staged at {runtime_model.relative_to(ROOT)}")
         print("OK gameplay config: round economy, weapon catalog, and team model paths valid")
     except (OSError, ValueError, KeyError, TypeError, AssertionError) as exc:
         failures.append(f"invalid gameplay config: {exc}")
